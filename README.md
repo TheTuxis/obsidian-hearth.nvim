@@ -47,7 +47,8 @@ reimplementing them:
   actually in your vault.
 - **Recent files** — your most recently opened notes.
 - **Tasks** *(needs obsidian-tasks.nvim)* — a short, sorted list of open tasks;
-  activating one toggles it in its source file.
+  activating one jumps to it in its source file by default, or toggles its
+  status in place if you set `tasks.activate = "toggle"`.
 - **Dataview query** *(needs obsidian-dataview.nvim)* — renders a configured query once
   that sibling plugin exposes an API; shows a placeholder until then.
 - **Mini calendar** — current month, a dot on days with an existing daily note,
@@ -130,6 +131,10 @@ require("obsidian-hearth").setup({
   },
 
   textbox = { default = "" },
+
+  tasks = {
+    activate = "open", -- "open" jumps to the task's line; "toggle" flips its status in place
+  },
 
   clock = {
     format = "%H:%M",

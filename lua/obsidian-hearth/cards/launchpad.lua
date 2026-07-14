@@ -30,16 +30,21 @@ end
 function M.render(cfg, width)
   local tiles = (cfg.launchpad and cfg.launchpad.tiles) or {}
   if #tiles == 0 then
-    return { lines = { "(no launchpad tiles configured)" }, actions = {} }
+    return {
+      lines = { "(no launchpad tiles configured)" },
+      actions = {},
+      highlights = { [1] = { { 0, -1, "HearthDim" } } },
+    }
   end
 
   local per_row = math.max(1, math.floor(width / TILE_WIDTH))
-  local lines, actions = {}, {}
+  local lines, actions, highlights = {}, {}, {}
 
   local i = 1
   while i <= #tiles do
     local cells = {}
     local row_actions = {}
+    local row_highlights = {}
     local col_cursor = 0
 
     for _ = 1, per_row do
@@ -57,6 +62,7 @@ function M.render(cfg, width)
       table.insert(row_actions, { col_start, col_end, function()
         activate_tile(tile)
       end })
+      table.insert(row_highlights, { col_start, col_start + #cell, "HearthAccentLaunchpad" })
 
       table.insert(cells, cell)
       col_cursor = col_cursor + TILE_WIDTH
@@ -65,9 +71,10 @@ function M.render(cfg, width)
 
     table.insert(lines, table.concat(cells))
     actions[#lines] = row_actions
+    highlights[#lines] = row_highlights
   end
 
-  return { lines = lines, actions = actions }
+  return { lines = lines, actions = actions, highlights = highlights }
 end
 
 return M

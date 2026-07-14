@@ -101,8 +101,12 @@ function M.render(cfg, width)
   for _, l in ipairs(_content) do
     if l ~= "" then table.insert(lines, l) end
   end
-  if #lines == 0 then
+
+  local is_empty = #lines == 0
+  local highlights = {}
+  if is_empty then
     lines = { "(empty — press <CR> to write something)" }
+    highlights[1] = { { 0, -1, "HearthDim" } }
   end
 
   for i, l in ipairs(lines) do
@@ -120,7 +124,7 @@ function M.render(cfg, width)
     end,
   }
 
-  return { lines = lines, actions = actions }
+  return { lines = lines, actions = actions, highlights = highlights }
 end
 
 return M

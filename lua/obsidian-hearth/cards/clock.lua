@@ -37,13 +37,17 @@ end
 
 function M.render(cfg, _width)
   local clock_cfg = cfg.clock or {}
-  local lines = { os.date(clock_cfg.format or "%H:%M") }
+  local time_str = os.date(clock_cfg.format or "%H:%M")
+  local lines = { time_str }
+  local highlights = { [1] = { { 0, #time_str, "HearthAccentClock" } } }
 
   if clock_cfg.greeting then
-    table.insert(lines, greeting(clock_cfg.playful))
+    local g = greeting(clock_cfg.playful)
+    table.insert(lines, g)
+    highlights[2] = { { 0, -1, "HearthSubtle" } }
   end
 
-  return { lines = lines, actions = {} }
+  return { lines = lines, actions = {}, highlights = highlights }
 end
 
 return M

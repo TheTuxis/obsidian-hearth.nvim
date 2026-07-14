@@ -16,6 +16,15 @@ M.defaults = {
 
   layout = M.default_layout,
 
+  appearance = {
+    show_banner = true,
+    title = nil, -- defaults to the vault directory's basename
+    logo = "🔥",
+    icons = true,      -- card header icons
+    devicons = true,   -- file-type icons in recent files / bookmarks / search (needs nvim-web-devicons)
+    rounded = true,    -- rounded vs square card corners
+  },
+
   behaviour = {
     open_on_startup = true, -- only when nvim was launched with no file args
     replace_empty_buffer = true,
@@ -28,6 +37,12 @@ M.defaults = {
 
   launchpad = {
     tiles = {}, -- { { label, target = {note=...}|{url=...}|{command=...}, cols, rows }, ... }
+  },
+
+  tasks = {
+    -- What <CR> does on a task in the Tasks card: "open" jumps to the task's
+    -- line in its source file; "toggle" flips its status in place.
+    activate = "open", -- "open" | "toggle"
   },
 
   textbox = {

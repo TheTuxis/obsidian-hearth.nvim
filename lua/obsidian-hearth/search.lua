@@ -5,6 +5,7 @@
 -- Neovim's built-in vim.fn.matchfuzzy rather than a bespoke fuzzy algorithm.
 
 local vault_index = require("obsidian-hearth.vault_index")
+local ui = require("obsidian-hearth.ui")
 
 local M = {}
 
@@ -173,10 +174,20 @@ function M.open(cfg, opts)
         end
       end,
       entry_maker = function(item)
+        local text = format_entry(item)
+        local icon, icon_hl = "", nil
+        if item.kind == "file" then
+          icon, icon_hl = ui.file_icon(item.name, cfg.appearance and cfg.appearance.devicons)
+        end
+
         return {
           value = item,
-          display = format_entry(item),
           ordinal = item.name,
+          display = function()
+            if icon == "" then return text end
+            local highlights = icon_hl and { { { 0, #icon }, icon_hl } } or {}
+            return icon .. text, highlights
+          end,
         }
       end,
     }),

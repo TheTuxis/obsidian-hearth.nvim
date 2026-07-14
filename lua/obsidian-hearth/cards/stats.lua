@@ -8,14 +8,22 @@ end
 
 function M.render(_, _width)
   local s = vault_index.stats()
-  local lines = {
-    string.format("Notes:       %d", s.notes),
-    string.format("Attachments: %d", s.attachments),
-    string.format("Folders:     %d", s.folders),
-    string.format("Tags:        %d", s.tags),
-    string.format("Streak:      %d day%s", s.streak, s.streak == 1 and "" or "s"),
+  local rows = {
+    { "Notes:       ", tostring(s.notes) },
+    { "Attachments: ", tostring(s.attachments) },
+    { "Folders:     ", tostring(s.folders) },
+    { "Tags:        ", tostring(s.tags) },
+    { "Streak:      ", string.format("%d day%s", s.streak, s.streak == 1 and "" or "s") },
   }
-  return { lines = lines, actions = {} }
+
+  local lines, highlights = {}, {}
+  for _, row in ipairs(rows) do
+    local label, value = row[1], row[2]
+    table.insert(lines, label .. value)
+    highlights[#lines] = { { #label, #label + #value, "HearthAccentStats" } }
+  end
+
+  return { lines = lines, actions = {}, highlights = highlights }
 end
 
 return M

@@ -16,11 +16,12 @@ function M.render(cfg, width)
   end
 
   local lines = { hint }
-  local actions = {
-    [1] = function()
-      require("obsidian-hearth.search").open(cfg)
-    end,
-  }
+  local actions = {}
+  local highlights = { [1] = { { 0, -1, "HearthSubtle" } } }
+
+  actions[1] = function()
+    require("obsidian-hearth.search").open(cfg)
+  end
 
   if cfg.search.file_type_filters then
     local vault_index = require("obsidian-hearth.vault_index")
@@ -40,15 +41,17 @@ function M.render(cfg, width)
     if #order > 0 then
       table.insert(lines, "")
       for _, t in ipairs(order) do
-        table.insert(lines, string.format("  %s (%d)", t, counts[t]))
+        local label = string.format("  %s (%d)", t, counts[t])
+        table.insert(lines, label)
         actions[#lines] = function()
           require("obsidian-hearth.search").open(cfg, { file_type = t })
         end
+        highlights[#lines] = { { 0, #label, "HearthTag" } }
       end
     end
   end
 
-  return { lines = lines, actions = actions }
+  return { lines = lines, actions = actions, highlights = highlights }
 end
 
 return M
