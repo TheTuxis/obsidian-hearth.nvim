@@ -59,7 +59,11 @@ function M.register(cfg)
     group = group,
     callback = function(ev)
       local name = vim.api.nvim_buf_get_name(ev.buf)
-      if name ~= "" and vim.bo[ev.buf].buftype == "" and under_vault(name, cfg.vault_path) then
+      if name ~= ""
+        and vim.bo[ev.buf].buftype == ""
+        and vim.fn.isdirectory(name) == 0
+        and under_vault(name, cfg.vault_path)
+      then
         require("obsidian-hearth.vault_index").touch_recent(name)
       end
     end,

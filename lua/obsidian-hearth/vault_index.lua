@@ -30,8 +30,40 @@ local _files_by_path = {} -- [path] = entry
 local _all_files = {}     -- flat list
 local _recent = {}        -- ordered MRU list of paths (most recent first)
 local _initialized = false
+local _recent_state_path = nil
 
 local MAX_RECENT = 50
+
+local function state_dir()
+  return vim.fn.stdpath("data") .. "/obsidian-hearth"
+end
+
+local function recent_state_file(vault_path)
+  local safe = vault_path:gsub("[^%w]", "_")
+  return state_dir() .. "/" .. safe .. "_recent.json"
+end
+
+local function save_recent()
+  if not _recent_state_path then return end
+  vim.fn.mkdir(state_dir(), "p")
+  local ok, encoded = pcall(vim.json.encode, _recent)
+  if not ok then return end
+  local f = io.open(_recent_state_path, "w")
+  if not f then return end
+  f:write(encoded)
+  f:close()
+end
+
+local function load_recent()
+  if not _recent_state_path or vim.fn.filereadable(_recent_state_path) ~= 1 then return {} end
+  local f = io.open(_recent_state_path, "r")
+  if not f then return {} end
+  local content = f:read("*a")
+  f:close()
+  local ok, decoded = pcall(vim.json.decode, content)
+  if ok and type(decoded) == "table" then return decoded end
+  return {}
+end
 
 local function classify(name)
   if name:match("%.excalidraw%.md$") or name:match("%.excalidraw$") then
@@ -154,6 +186,8 @@ end
 function M.init(vault_path)
   _vault_path = vault_path
   _initialized = false
+  _recent_state_path = recent_state_file(vault_path)
+  _recent = load_recent()
 end
 
 function M.rebuild()
@@ -217,6 +251,7 @@ function M.get(path)
 end
 
 --- Record a file as recently opened (most-recent-first, capped, deduped).
+--- Persisted per-vault so the list survives restarts.
 function M.touch_recent(path)
   for i, p in ipairs(_recent) do
     if p == path then
@@ -228,19 +263,33 @@ function M.touch_recent(path)
   if #_recent > MAX_RECENT then
     table.remove(_recent, #_recent)
   end
+  save_recent()
 end
 
 --- @param n integer|? max entries to return (default 10)
 function M.recent_files(n)
   n = n or 10
   local out = {}
+  local kept = {}
+  local stale = false
+
   for _, path in ipairs(_recent) do
-    local entry = M.get(path)
-    if entry then
-      table.insert(out, entry)
-      if #out >= n then break end
+    if vim.uv.fs_stat(path) then
+      table.insert(kept, path)
+      if #out < n then
+        local entry = M.get(path)
+        if entry then table.insert(out, entry) end
+      end
+    else
+      stale = true
     end
   end
+
+  if stale then
+    _recent = kept
+    save_recent()
+  end
+
   return out
 end
 
