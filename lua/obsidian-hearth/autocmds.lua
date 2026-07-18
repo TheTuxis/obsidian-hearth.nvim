@@ -18,6 +18,20 @@ local function under_vault(path, vault_path)
   return path ~= "" and vim.startswith(vim.fn.fnamemodify(path, ":p"), vim.fn.fnamemodify(vault_path, ":p"))
 end
 
+-- Plugin UI filetypes that briefly own an "empty" buffer while their window
+-- is being set up; replace_empty_buffer must never hijack these.
+local IGNORED_FILETYPES = {
+  hearth = true,
+  lazy = true,
+  mason = true,
+  ["mason-lock"] = true,
+  lspinfo = true,
+  checkhealth = true,
+  help = true,
+  qf = true,
+  TelescopePrompt = true,
+}
+
 function M.register(cfg)
   local group = vim.api.nvim_create_augroup("ObsidianHearth", { clear = true })
 
@@ -36,7 +50,8 @@ function M.register(cfg)
     vim.api.nvim_create_autocmd("BufWinEnter", {
       group = group,
       callback = function(ev)
-        if vim.bo[ev.buf].filetype == "hearth" then return end
+        if vim.bo[ev.buf].buftype ~= "" then return end
+        if IGNORED_FILETYPES[vim.bo[ev.buf].filetype] then return end
         if vim.fn.argc() == 0 and is_empty_buffer(ev.buf) and vim.v.vim_did_enter == 1 then
           require("obsidian-hearth.board").open(cfg)
         end
